@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\newcommand{\word}[1]{\texttt{#1}}
+\begin{document}
+\begin{center}
+{\LARGE Who goes fourth?}\\[5pt]
+{\large How three ideas of a fair turn order part company}\\[8pt]
+Nicholas Gledhill \quad $\cdot$ \quad November 2026
+\end{center}
+\section*{One question for Matt and Sophie}
+Give Alice, Bob and Charlie one turn each, in that order. Who goes fourth?
+I can make a case for each of them. Charlie had the latest turn, hence the smallest chance of winning so far. Bob starts the second round if we take the first cyclic relabelling of the alphabet. Alice goes first if the next round is the next unused permutation in dictionary order. Those three answers are the starting point for this response to \emph{Taking turns isn't fair. We fixed it.}\ [1].
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Rule & First three rounds & Fourth turn\\\midrule
+Greedy, in the rare-success limit & \word{ABC CBA CBA} & C\\
+Base-three digit sum & \word{ABC BCA CAB} & B\\
+All six relabellings & \word{ABC ACB BAC} & A\\\bottomrule
+\end{tabular}
+\end{center}
+
+With two people, taking the rare-success limit for the duel, all three rules give the same infinite word, starting
+\word{ABBA BAAB}. With three, the greedy rule eventually repeats a 54-turn block. The other two rules keep producing new structure indefinitely. Here is how to prove both kinds of behaviour, and a way to measure what they cost in an actual game.
+
+\textbf{If the odds change.} With known conditional success probabilities $p_t$ on turn $t$ given that all earlier attempts failed, the weight of that turn is $p_t\prod_{s<t}(1-p_s)$. Sum those weights for each player to apply the same greedy criterion. A fixed list of odds permits advance scheduling. State revealed during play can require a contingent schedule. Any claim of optimal fairness then needs a specified model and objective.
+
+\subsection*{A warm-up with a random stopping point}
+In \word{ABAB}, stop after one, two, three or four turns with equal probability. A's lead is respectively $1,0,1,0$, an average of half a turn. In \word{ABBA} the leads are $1,0,-1,0$, averaging zero. Both schedules keep the absolute lead at most one. What changes is who gets to enjoy it.
+
+For a block of length $L$, number the positions $0,\ldots,L-1$. If $T_i$ is the set owned by player $i$, then the expected number of turns they have received at a uniform stop after $1,\ldots,L$ turns is
+\[
+ \frac1L\sum_{t\in T_i}(L-t).
+\]
+So equal counts and equal sums of positions settle this particular fairness question exactly. A game that ends at the first success weights early turns differently.
+
+\newpage
+\section*{The duel and its 54-turn loop}
+Suppose every attempt succeeds independently with the same probability $p$. The game ends on the first success. Writing down a schedule in advance, the chance that player $i$ has won by move $N$ is
+\[
+ W_i(N,p)=p\sum_{t\in T_i,\,t<N}(1-p)^t .
+\]
+The factor $(1-p)^t$ is the chance that the game even reaches turn $t$. The greedy rule awards the next turn to the player with the smallest accumulated $W_i$. Use alphabetical order for exact ties. Cooper and Dutle [2] proved that for two players this produces Thue--Morse in the limit $p\to0^+$. The limit is taken for each finite prefix separately. At fixed $p=1/3$, for instance, the schedule starts \word{ABBABAB} and Thue--Morse starts \word{ABBABAA}.
+
+To compute the limiting word, expand the score divided by $p$ about zero. Its coefficient of $p^d$ is
+\[
+ (-1)^d M_{i,d},\qquad M_{i,d}=\sum_{t\in T_i,\,t<N}\binom td .
+\]
+Compare coefficients in increasing order of $d$. The first difference decides. First come turn counts, then (with the sign reversed) sums of positions, then sums of pairs $\binom t2$, and so on. This explains the fourth turn immediately. All have played once and Charlie played latest.
+
+The three-player repeat was recorded in OEIS A287150 [3]. Its periodic tail begins at index 47, the 48th turn. To display it in complete rounds, move one place further into the tail. Starting at index 48 the repeating block is
+\begin{center}\ttfamily
+BAC CAB ACB BCA BCA ACB ACB BCA CBA\\
+ABC ABC CBA CBA ABC BAC CAB CAB BAC
+\end{center}
+Measure positions locally from 0 to 53 in this block.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Quantity & A & B & C\\\midrule
+Turn count & 18 & 18 & 18\\
+Sum of positions & 477 & 477 & 477\\
+Sum of $\binom t2$ & 8,268 & 8,268 & 8,268\\
+Sum of $\binom t3$ & 105,345 & 105,345 & 105,561\\\bottomrule
+\end{tabular}
+\end{center}
+C gains 216 on each of the others in the third binomial moment with every copy. Shifting the block adds lower moments to this comparison, and all of those agree. So the arithmetic state keeps changing even as the same moves recur. To prove the loop we have to check what happens \emph{inside} the block too.
+
+\newpage
+\section*{How to certify that a loop lasts forever}
+Fix a proposed period $P$, a phase $s$ inside it, and a rival of the scheduled player. Imagine that $k$ copies have already been played after the initial prefix. Let $F_d(k)$ be the rival's signed moment $(-1)^d M_d$ minus the scheduled player's signed moment, just before phase $s$ in copy $k$.
+
+\textbf{Why a finite check suffices.} A position $u+jP$ contributes $\binom{u+jP}{d}$, a polynomial of degree at most $d$ in $j$. Sum this over $0\le j<k$ complete copies, add the original prefix, and add the partial copy up to phase $s$. The result has degree at most $d+1$ in $k$. Hence $d+2$ exact samples determine $F_d$ completely.
+
+Start at $d=0$. An identically zero polynomial means that comparison is tied at this level for every copy. At the first nonzero level we want $F_d(k)>0$ for every integer $k\ge0$. The checker uses the Newton expansion
+\[
+ F_d(k)=\sum_{j=0}^{d+1}\Delta^j F_d(0)\binom kj,
+ \qquad \Delta F(k)=F(k+1)-F(k).
+\]
+A positive constant coefficient and nonnegative remaining coefficients suffice. This test can be inconclusive for other positive polynomials. When it succeeds for every phase and every rival, induction forces the entire proposed continuation. Earlier moves are generated exactly. An initial copy can also be checked directly before starting the polynomial test.
+
+\begin{center}
+\begin{tabular}{rrr@{\qquad}rrr}
+\toprule Players & Initial turns & Period & Players & Initial turns & Period\\\midrule
+3 & 47 & 54 & 8 & 2,429 & 512\\
+4 & 46 & 192 & 9 & 14,468 & 4,860\\
+5 & 588 & 500 & 10 & 5,374 & 1,600\\
+6 & 1,197 & 864 & 11 & 764 & 1,056\\
+7 & 207 & 168 & 12 & 66,258 & 5,184\\\bottomrule
+\end{tabular}
+\end{center}
+These are case-by-case results of the accompanying exact Go checker. They explain why these particular blocks continue forever. Proving that the greedy process must \emph{reach} such a block for every player count above two is a further question.
+
+For comparison, in binary Thue--Morse, write $D(x)$ for A's position polynomial minus B's. Appending the exchanged copy of a length-$L$ block changes $D(x)$ to $(1-x^L)D(x)$. Every doubling adds another zero at $x=1$. This is the binary version of the balance argument below.
+
+\newpage
+\section*{Six permutations, worked out by hand}
+Take \word{ABC} as the initial order. Assigning people to A, B and C uniformly at random makes the roles exchangeable before play. To see what the schedule itself achieves, keep these labels fixed from here on.
+
+Each row below is a global relabelling of the preceding row. A forward cycle sends A to B, B to C and C to A everywhere. Read the rows from left to right, then top to bottom.
+\begin{center}
+\begin{tabular}{ll}
+\toprule Operation on preceding row & Six three-turn rounds\\\midrule
+Starting row & \word{ABC ACB BAC BCA CAB CBA}\\
+Swap B and C & \word{ACB ABC CAB CBA BAC BCA}\\
+Cycle forward & \word{BAC BCA ABC ACB CBA CAB}\\
+Swap A and C & \word{BCA BAC CBA CAB ABC ACB}\\
+Cycle forward & \word{CAB CBA ACB ABC BCA BAC}\\
+Swap A and B & \word{CBA CAB BCA BAC ACB ABC}\\\bottomrule
+\end{tabular}
+\end{center}
+The first triples down the column are the six possible images of \word{ABC}. They determine the six relabellings uniquely. The result has $6\times18=108$ letters. Starting again with the whole 108-letter word as the first row gives $6\times108=648$ letters. In general $n!$ copies require $n!-1$ transitions.
+
+\subsection*{What a player gains from an early pick}
+A owns positions $0,3,7,11,13,17$ in the first row. Their sum is 51. Each position $t$ earns one item for exactly $18-t$ of the 18 possible stopping points. For a pile size chosen uniformly from 1 through 18, A's expected count is
+\[
+ (6\cdot18-51)/18=19/6.
+\]
+B and C have the same turn count and position sum. At a particular stop they can differ. After four picks A has two and the others have one. Every complete triple gives one pick apiece, so the gap is always at most one.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Moment per player & A & B & C\\\midrule
+Sum of squares, 18 turns & 637 & 595 & 553\\
+Sum of positions, 108 turns & 1,926 & 1,926 & 1,926\\
+Sum of squares, 108 turns & 138,030 & 138,030 & 138,030\\\bottomrule
+\end{tabular}
+\end{center}
+Equality at degree two first appears among these stages at 108 turns. The induction below guarantees equality through at least one additional degree per expansion.
+
+\newpage
+\section*{What if we generalise the swap instead?}
+Start with $W_0=\word{ABC}$. Replace a block by the concatenation of all six alphabet relabellings of that entire block, in dictionary order of the image of \word{ABC}. Thus
+\[
+ W_1=\word{ABC ACB BAC BCA CAB CBA}.
+\]
+The second 18-letter piece of $W_2$ reads \word{ACB ABC CAB CBA BAC BCA}, obtained by exchanging B and C throughout $W_1$. For $n$ players the block lengths are $n(n!)^r$. Using just the $n$ cyclic relabellings instead gives lengths $n^{r+1}$. Each outer block digit then adds its rotation modulo $n$, so the owner of turn $t$ is the sum of the base-$n$ digits of $t$, modulo $n$. This is the classical Prouhet construction [4].
+
+\textbf{Balance theorem.} For either construction, every player has the same sum of $t^d$ over their turns in $W_r$, for every $0\le d\le r$ (order zero counts turns).
+
+\emph{Proof.} Counts agree in $W_0$. Suppose moments through degree $r$ agree in a block of length $L$. In copy $j$, expand $(jL+t)^{r+1}$. All terms of lower degree in $t$ balance within the copy. The remaining $t^{r+1}$ term has coefficient one. Across the copies, each player inherits each old player's positions equally often, so this final term balances too. Lower powers remain balanced by the same expansion. This proves the claim by induction.
+
+\textbf{Why that rules out an eventual period.} Suppose the tail has period $q$. Choose $r\ge q$ so large that $L=|W_r|$ lies past the transient. The interval $[qL,2qL)$ consists of $q$ aligned relabelled copies of $W_r$, so it balances all moments through degree $r$, also in local coordinates. It also consists of $L$ copies of a period of length $q$. In one period let $D(x)$ encode any two players' difference, with coefficients $+1,-1,0$. Both occur in the tail, so $D$ is nonzero and has degree below $q$. For the whole interval the polynomial is
+\[
+ D(x)(1+x^q+\cdots+x^{(L-1)q}).
+\]
+The second factor equals $L$ at 1. The order of vanishing there is therefore below $q$. But the balanced moments force derivatives of orders $0$ through $r$ to vanish at 1, since falling factorials are polynomials of those degrees. Contradiction.
+
+\textbf{What the extra permutations buy.} In six rounds each pair goes in each relative order three times. The cyclic rounds \word{ABC BCA CAB} put A before B twice. The shorter construction balances polynomial weights sooner. The longer one balances all relative orderings as well, including for any subset of players. Each keeps the count gap at most one at every individual stopping point.
+
+\newpage
+\section*{Two extensions of the darts idea}
+\textbf{If the chance changes each turn.} Along a fixed schedule, let $p_t$ be the conditional chance of success on turn $t$ given that the game reaches it. With $R_0=1$, turn $t$ credits its owner with $R_t p_t$ and leaves $R_{t+1}=R_t(1-p_t)$ as the chance of reaching the following turn. This works for unequal players and for probabilities that depend on the turn number. If a new observation changes a player's chance, the future schedule can branch. One can plan a policy in advance and select its next move once the outcome is known. When averaging over several possible histories, each history's contribution must be weighted by its probability. The single-path product applies directly when survival determines the history relevant to the probabilities.
+
+\textbf{If the duel chooses the order of the blocks.} One can require every relabelling once and let the accumulated winning chances decide which unused copy comes next. Keep the identity first. At each subsequent choice minimise the variance of the players' chances at the end of the candidate block, breaking ties alphabetically. At a common fixed $p$, the new credits $c_i$ are the same collection for every relabelling. If the old scores are $s_i$, minimising variance is equivalent to minimising $\sum_i s_i c_{\pi(i)}$, by expanding the sum of squared final scores. This assigns the largest credit to the lowest score when every assignment is available. For the rare-success limit compare the candidate polynomials at the first differing coefficient near $p=0$. The balance proof works in any order of copies.
+
+Does using each permutation once follow from the duel? After \word{ABC CBA} the position pairs are $(0,5),(1,4),(2,3)$. Write $q=1-p$ and divide the three scores by $p$. A leads B by $(1-q)(1-q^4)$ and B leads C by $q(1-q)(1-q^2)$. Both differences are positive for $0<p<1$. With free choice the best next round is \word{CBA} again. Representing all six orderings is a separate fairness goal.
+
+\textbf{A cutoff can change the comparison.} With equally valuable items and a uniform pile size from 1 to 6, the hybrid starts \word{ABC CBA}, balancing everyone's expected haul. Digit sum starts \word{ABC BCA}, leaving a best-to-worst gap of $1/3$ of an item. For pile sizes from 1 to 9 the ranking reverses. Digit sum completes \word{ABC BCA CAB} and balances exactly. The hybrid's third round gives a gap of $2/9$, whichever ordering it uses. For a uniform stop from 1 to 18 both balance. These are differences of expected item counts; a first-success game asks a different question.
+
+\newpage
+\section*{Putting a percentage on the difference}
+For common fixed success chance $p$, measure the best player's advantage over the worst after $N$ moves by $100(\max_i W_i/\min_i W_i-1)$. This is a relative percentage. It is undefined until everyone has had a turn. Conditioning on someone having won by $N$ leaves the ratio unchanged.
+
+\begin{center}\begin{tabular}{lrr}
+\toprule Three players, $p=0.1$ & All permutations & Digit sum\\\midrule
+After 9 moves & 16.38\% & 3.57\%\\
+After 11 moves & 9.15\% & 18.28\%\\
+After 18 moves & 7.63\% & 2.34\%\\
+Until someone wins & 7.06\% & 1.64\%\\\bottomrule
+\end{tabular}\end{center}
+Even the winner of this comparison changes with the cutoff. In the eventual row, the program bounds the answer by allowing the remaining probability mass $(1-p)^N$ to go to any player. At $N=512$ the bounds agree to the precision shown. Neither recursive construction has been shown here to minimise losing probability at every possible stopping point.
+
+\subsection*{Reproduce the results}
+The two Go files use only the standard library. Run them separately. The first command generates the greedy word and tests its tail. Use 65,536 turns for counts 3 through 11 and 262,144 for 12. The second compares the two recursive schedules at a common fixed probability. The third gives a row per move, with players numbered from zero.
+\begin{verbatim}
+go run fairturns.go -players 3 -turns 4096 -show 102
+go run compare.go -players 3 -turns 512 -p 1/10
+go run compare.go -players 3 -turns 18 -p 1/10 -csv
+\end{verbatim}
+\subsection*{Sources and prior work}
+\small
+[1] Matt Parker and Sophie Maclean, \emph{Taking turns isn't fair. We fixed it.}, Stand-up Maths (2026). \href{https://www.youtube.com/watch?v=pOSSpd8mb4Y}{Video}. See also \href{https://math.stackexchange.com/a/2081226}{kram1032's multiplayer discussion}, linked in the video description.
+
+[2] Joshua Cooper and Aaron Dutle, \emph{Greedy Galois Games}, American Mathematical Monthly 120 (2013), 441--451. \href{https://doi.org/10.4169/amer.math.monthly.120.05.441}{Published paper}.
+
+[3] Daniel Hug, \href{https://oeis.org/A287150}{OEIS A287150} (2017). Gives the three-player sequence and reports checking the 54-turn repeat through 5,000 terms.
+
+[4] Hieu D. Nguyen, \emph{A Generalization of the Digital Binomial Theorem}, Journal of Integer Sequences 18 (2015), article 15.5.7. \href{https://cs.uwaterloo.ca/journals/JIS/VOL18/Nguyen/nguyen6.pdf}{Paper on the digit-sum construction}.
+\end{document}
